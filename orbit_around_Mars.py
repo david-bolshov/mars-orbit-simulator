@@ -20,21 +20,45 @@ mars = sphere(
     )
 
 
+# -------------------Create Satellite-----------------------------
+satellite_radius = 1e5  # in meters
+satellite = sphere(
+    pos=vector(mars_radius + satellite_radius + 1e6, 0, 0), 
+    radius=satellite_radius, 
+    color=color.white, 
+    make_trail=True
+    )
+
+
+
+
 
 # -------------------Constants-------------------------------
 G = 6.67430e-11  # Gravitational constant in m^3 kg^-1 s^-2
 mars_mass = 6.4171e23  # Mass of Mars in kg
 
-#unit vector radius from Mars center to satellite
-r_hat = vector(1, 0, 0)  # Example unit vector (replace with actual calculation)
-mars_gravity = -(G * mars_mass / mars_radius**2) * r_hat  # Gravitational acceleration on Mars surface in m/s^2
 
+
+
+
+sate_velocity = vector(0, np.sqrt(G * mars_mass / (mars_radius + satellite_radius + 1e6)) *1.2  , 0)  # Initial velocity for circular orbit in m/s
 
 dt = 30  # Time step in seconds
 
 while True:
     rate(60)  # Limit the animation to 60 frames per second
+
+    r = satellite.pos - mars.pos
+    r_hat = norm(r)
+
+    a_c = -(G * mars_mass / mag(r)**2) * r_hat
+    
+    sate_velocity = sate_velocity + a_c * dt  # Update satellite velocity 
+    satellite.pos = satellite.pos + sate_velocity * dt  # Update satellite position 
+
+   
     
     axis_tilt = vector(0, cos(radians(25.19)), sin(radians(25.19)))
     omega = 2 * np.pi / (24.6 * 3600)  # Mars rotation period in seconds
     mars.rotate(angle=omega *dt, axis=axis_tilt) # Rotate Mars around its axis
+    satellite.rotate(angle=omega * dt, axis=axis_tilt) # Rotate satellite around Mars axis
